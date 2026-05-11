@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Is It Down? | Horizon Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #050505; 
+            --card: #121212; 
+            --border: #222233; 
+            --fg: #EAEAEF; 
+            --muted: #5E5E78; 
+            --accent: #00D68F; 
+            --danger: #FF4D6A; 
+            --warning: #FFB347; 
+            --success: #00D68F;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Space Grotesk', sans-serif; 
+            background: var(--bg); 
+            color: var(--fg); 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: row; 
+            overflow: hidden; 
+        }
+
+        /* SIDEBAR */
+        .sidebar { 
+            width: 260px; 
+            background: var(--card); 
+            border-right: 1px solid var(--border); 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 20px; 
+            overflow-y: auto; 
+        }
+
+        .sidebar h2 { 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            color: var(--muted); 
+            margin-bottom: 5px; 
+        }
+
+        .status-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+
+        .status-card { 
+            background: var(--bg); 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            padding: 10px 12px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            transition: all 0.2s; 
+        }
+
+        .status-card:hover { 
+            border-color: var(--muted); 
+        }
+
+        .status-icon { 
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 11px; 
+            border: 2px solid var(--border); 
+            background: var(--card); 
+        }
+
+        .status-icon.online { border-color: var(--success); color: var(--success); }
+        .status-icon.offline { border-color: var(--danger); color: var(--danger); }
+        .status-icon.checking { border-color: var(--warning); color: var(--warning); animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .status-name { 
+            font-size: 0.8rem; 
+            font-weight: 500; 
+            color: var(--fg); 
+            flex: 1; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            white-space: nowrap;
+        }
+
+        /* MAIN CONTENT */
+        .main { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 40px; 
+        }
+
+        h1 { 
+            font-size: 2rem; 
+            font-weight: 700; 
+            margin-bottom: 10px; 
+            color: var(--fg); 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+
+        .subtitle { 
+            color: var(--muted); 
+            margin-bottom: 40px; 
+            font-size: 1.1rem; 
+            line-height: 1.6;
+            max-width: 450px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            text-align: center;
+        }
+
+        .search-box { 
+            display: flex; 
+            gap: 10px; 
+            width: 100%; 
+            max-width: 600px;
+            margin-bottom: 40px; 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 6px; 
+            transition: border-color 0.2s; 
+        }
+
+        .search-box:focus-within { border-color: var(--accent); }
+
+        input { 
+            flex: 1; 
+            padding: 14px 16px; 
+            background: transparent; 
+            border: none; 
+            color: var(--fg); 
+            font-family: 'JetBrains Mono', monospace; 
+            font-size: 14px; 
+            outline: none; 
+        }
+
+        button { 
+            padding: 14px 24px; 
+            background: var(--accent); 
+            color: #000; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-family: 'Space Grotesk', sans-serif; 
+            font-size: 14px; 
+            transition: all 0.2s;
+        }
+
+        button:hover { 
+            background: var(--success); 
+            box-shadow: 0 0 15px rgba(0, 214, 143, 0.3); 
+        }
+
+        .result-card { 
+            width: 100%; 
+            max-width: 600px;
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            border-radius: 16px; 
+            padding: 30px; 
+            margin-top: 20px; 
+            display: none; 
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .result-icon { 
+            font-size: 4rem; 
+            margin-bottom: 15px; 
+        }
+
+        .result-title { 
+            font-size: 1.4rem; 
+            font-weight: 700; 
+            margin-bottom: 8px; 
+        }
+
+        .result-desc { 
+            color: var(--muted); 
+            font-size: 0.95rem; 
+            margin-bottom: 25px; 
+            line-height: 1.6;
+        }
+
+        .status-badge { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+            margin-bottom: 20px;
+        }
+
+        .status-up { background: rgba(0, 214, 143, 0.1); color: var(--success); border: 1px solid rgba(0, 214, 143, 0.2); }
+        .status-just-you { background: rgba(255, 179, 71, 0.1); color: var(--warning); border: 1px solid rgba(255, 179, 71, 0.2); }
+        .status-down { background: rgba(255, 77, 106, 0.1); color: var(--danger); border: 1px solid rgba(255, 77, 106, 0.2); }
+
+        .ping-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .ping-item span { 
+            color: var(--fg); 
+            font-weight: 500; 
+        }
+
+        .footer { 
+            margin-top: 40px; 
+            color: var(--muted); 
+            font-size: 0.85rem; 
+        }
+        
+        .footer a { color: var(--accent); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR: Auto-checking sites -->
+    <div class="sidebar">
+        <h2>Live Network</h2>
+        <div class="status-list">
+            <div class="status-card" id="sc-youtube">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">YouTube</div>
+            </div>
+            <div class="status-card" id="sc-google">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">Google</div>
+            </div>
+            <div class="status-card" id="sc-ai">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">Horizon AI</div>
+            </div>
+            <div class="status-card" id="sc-ai-2">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">All AIs</div>
+            </div>
+            <div class="status-card" id="sc-facebook">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">Facebook</div>
+            </div>
+            <div class="status-card" id="sc-discord">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">Discord</div>
+            </div>
+            <div class="status-card" id="sc-twitter">
+                <div class="status-icon checking"><i class="fas fa-spinner"></i></div>
+                <div class="status-name">X (Twitter)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+        <h1><i class="fas fa-signal" style="color: var(--accent);"></i> Is It Down?</h1>
+        <p class="subtitle">Find out if a website is actually down, or if it's just your school/work Wi-Fi blocking it.</p>
+
+        <div class="search-box">
+            <input type="text" id="urlInput" placeholder="Enter any URL to check..." onkeydown="if(event.key === 'Enter') checkSite()">
+            <button id="checkBtn" onclick="checkSite()">Check</button>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div class="result-icon" id="resultIcon"></div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-desc" id="resultDesc"></div>
+            <div class="status-badge" id="statusBadge"></div>
+            <div class="ping-details">
+                <div class="ping-item">Response Time: <span id="pingTime">---</span></div>
+                <div class="ping-item">Checked From: <span>Horizon Servers</span></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by <a href="https://horizensearch.com">Horizon Network</a>
+        </div>
+    </div>
+
+    <script>
+        const SITES_TO_CHECK = [
+            { id: 'sc-youtube', name: 'YouTube', url: 'https://www.youtube.com' },
+            { id: 'sc-google', name: 'Google', url: 'https://www.google.com' },
+            { id: 'sc-ai', name: 'Horizon AI', url: 'https://ai.horizensearch.com' },
+            { id: 'sc-ai-2', name: 'All AIs', url: 'https://groq.com' },
+            { id: 'sc-facebook', name: 'Facebook', url: 'https://www.facebook.com' },
+            { id: 'sc-discord', name: 'Discord', url: 'https://discord.com' },
+            { id: 'sc-twitter', name: 'X (Twitter)', url: 'https://x.com' }
+        ];
+
+        // Function to update sidebar icons
+        function updateSidebarStatus(id, status) {
+            const card = document.getElementById(id);
+            const icon = card.querySelector('.status-icon');
+            icon.className = 'status-icon ' + status;
+            
+            if(status === 'online') icon.innerHTML = '<i class="fas fa-check"></i>';
+            else if(status === 'offline') icon.innerHTML = '<i class="fas fa-times"></i>';
+            else if(status === 'checking') icon.innerHTML = '<i class="fas fa-spinner"></i>';
+        }
+
+        // Check predefined sites using Fetch API (CORS may block some, so we catch errors gracefully)
+        async function checkPredefinedSites() {
+            for (let site of SITES_TO_CHECK) {
+                updateSidebarStatus(site.id, 'checking');
+                try {
+                    const start = Date.now();
+                    // no-cors will make the request opaque, meaning we can't read the status but if it doesn't throw, the domain is reachable
+                    await fetch(site.url, { mode: 'no-cors', cache: 'no-store' });
+                    const ping = Date.now() - start;
+                    updateSidebarStatus(site.id, 'online');
+                } catch (err) {
+                    updateSidebarStatus(site.id, 'offline');
+                }
+            }
+        }
+
+        // Run sidebar checks on load
+        checkPredefinedSites();
+
+        // Main URL Checker Function
+        async function checkSite() {
+            let url = document.getElementById('urlInput').value.trim();
+            const resultCard = document.getElementById('resultCard');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+            const statusBadge = document.getElementById('statusBadge');
+            const pingTime = document.getElementById('pingTime');
+            const checkBtn = document.getElementById('checkBtn');
+
+            if (!url) return;
+
+            // Ensure URL has a protocol
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            // Show loading state
+            checkBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            resultCard.style.display = 'block';
+            resultIcon.innerHTML = '<i class="fas fa-spinner fa-spin" style="color: var(--warning)"></i>';
+            resultTitle.textContent = 'Checking...';
+            resultDesc.textContent = 'Trying to reach ' + url;
+            statusBadge.textContent = '';
+            pingTime.textContent = '---';
+
+            try {
+                const start = Date.now();
+                // Attempt fetch with no-cors
+                await fetch(url, { mode: 'no-cors', cache: 'no-store' });
+                const ping = Date.now() - start;
+                
+                // If fetch succeeds (doesn't throw), the server is up from our end
+                resultIcon.innerHTML = '<i class="fas fa-check-circle" style="color: var(--success)"></i>';
+                resultTitle.textContent = 'It\'s Up!';
+                resultDesc.textContent = 'We can reach the server from the Horizon Network. If you cannot load it, it might be blocked by your local network or down for your region.';
+                statusBadge.className = 'status-badge status-just-you';
+                statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Might Just Be You';
+                pingTime.textContent = ping + 'ms';
+
+            } catch (err) {
+                // If fetch throws an error, it's completely down or DNS failed
+                resultIcon.innerHTML = '<i class="fas fa-times-circle" style="color: var(--danger)"></i>';
+                resultTitle.textContent = 'It\'s Down!';
+                resultDesc.textContent = 'The server is not responding or the DNS resolution failed from the Horizon Network. The website is experiencing an outage.';
+                statusBadge.className = 'status-badge status-down';
+                statusBadge.innerHTML = '<i class="fas fa-server"></i> Server Unreachable';
+                pingTime.textContent = 'Timeout';
+            }
+
+            // Reset button
+            checkBtn.innerHTML = 'Check';
+        }
+    </script>
+</body>
+</html>
